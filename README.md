@@ -21,6 +21,26 @@
 - **한국어 번역**　Google 번역 또는 개인 API 키를 사용하는 Gemini 번역을 선택합니다. Gemini 번역 결과는 이 PC에 저장합니다.
 - **화면과 재생 제어**　앨범 색상 배경과 이퀄라이저를 지원합니다. 항상 위 표시는 기본으로 꺼져 있습니다.
 
+## 소스와 Git 기록 복원
+
+[Velora.bundle.b64](./archive/Velora.bundle.b64)는 앱 소스, 브라우저 확장, 테스트, 미리보기와 7개 태그를 담은 Git 번들을 텍스트로 변환한 파일입니다. 원본 배포 ZIP에서 소스를 복원하면서 Electron 실행 파일과 설치된 의존성, 외부 가사 제공 코드의 고정 쿠키 값은 제외했습니다. 각 버전 태그는 배포 시점의 소스에 대응합니다.
+
+Git이 설치된 Windows PC에서 이 저장소를 내려받고, `archive` 폴더가 보이는 위치에서 PowerShell로 다음 명령을 실행하세요. 빈 작업 폴더에서 시작하고 기존 `Velora.bundle` 파일이나 `Velora-source` 폴더가 있으면 먼저 다른 경로를 선택하세요.
+
+```powershell
+$ErrorActionPreference = "Stop"
+$bundle = Join-Path (Get-Location) 'Velora.bundle'
+if ((Test-Path $bundle) -or (Test-Path 'Velora-source')) { throw 'Choose a clean folder.' }
+$data = [Convert]::FromBase64String((Get-Content -Raw .\archive\Velora.bundle.b64))
+[IO.File]::WriteAllBytes($bundle, $data)
+$expected = 'cd1f472dab3e3ed164ea5006b2c308aaee3ee420bb61c219aac48d772ec1b09e'
+if ((Get-FileHash $bundle -Algorithm SHA256).Hash -ne $expected) { throw 'Checksum mismatch' }
+git clone -b main $bundle Velora-source
+git -C Velora-source tag --list
+```
+
+복원한 `Velora-source` 안의 README에서 미니바 애니메이션, 음악 홈 화면, 실행 방법과 테스트 기록을 볼 수 있습니다.
+
 ## 버전별 개발 기록
 
 | 버전 | 배포일 | 주요 변경 |
